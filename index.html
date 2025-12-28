@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Динамічна таблиця персонажів</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 20px; background-color: #f0f2f5; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background-color: #007bff; color: white; cursor: pointer; transition: background 0.3s; }
+        th:hover { background-color: #0056b3; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        
+        .controls { margin-bottom: 20px; display: flex; gap: 10px; align-items: center; }
+        button { background-color: #28a745; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+        button:hover { background-color: #218838; }
+        .hint { font-size: 0.9rem; color: #666; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Список персонажів</h2>
+    
+    <div class="controls">
+        <button id="update-btn">Оновити дані</button>
+        <span class="hint">(Натисніть на заголовки таблиці для сортування)</span>
+    </div>
+
+    <table id="char-table">
+        <thead>
+            <tr>
+                <th id="sort-name">Ім'я (name) ↕</th>
+                <th id="sort-affiliation">Фракція (affiliation) ↕</th>
+            </tr>
+        </thead>
+        <tbody id="table-body">
+            </tbody>
+    </table>
+</div>
+
+<script>
+    $(document).ready(function() {
+        let currentData = [];
+
+        // Функція для отримання даних через AJAX
+        function fetchData() {
+            $.ajax({
+                url: 'http://lab.vntu.org/api-server/lab7.php',
+                method: 'GET',
+                dataType: 'json',
+                success: function(data) {
+                    currentData = data;
+                    renderTable(currentData);
+                },
+                error: function() {
+                    alert('Помилка при завантаженні даних. Перевірте з’єднання або налаштування CORS.');
+                }
+            });
+        }
+
+        // Функція для виводу таблиці
+        function renderTable(data) {
+            const $tbody = $('#table-body');
+            $tbody.empty(); // Очищуємо таблицю перед оновленням
+
+            data.forEach(item => {
+                const row = `<tr>
+                    <td>${item.name}</td>
+                    <td>${item.affiliation}</td>
+                </tr>`;
+                $tbody.append(row);
+            });
+        }
+
+        // Сортування за іменем
+        $('#sort-name').click(function() {
+            currentData.sort((a, b) => a.name.localeCompare(b.name));
+            renderTable(currentData);
+        });
+
+        // Сортування за фракцією
+        $('#sort-affiliation').click(function() {
+            currentData.sort((a, b) => a.affiliation.localeCompare(b.affiliation));
+            renderTable(currentData);
+        });
+
+        // Кнопка оновлення
+        $('#update-btn').click(function() {
+            fetchData();
+        });
+
+        // Перше завантаження при відкритті сторінки
+        fetchData();
+    });
+</script>
+
+</body>
+</html>
